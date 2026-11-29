@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## 1.4.2
+
+- Fix: gear placed by hand in a tomb could become an era piece far above the player's level. When no era piece of its kind was available at that level, the lowest one of the list was taken anyway: without Ancient Nord Armoury or MorrowLoot, the only ancient shield is the ebony shield (level 38), so the iron shield at the entrance of Bleak Falls Barrow became ebony at level 3. Now the piece stays as it is until an era piece of its kind is within the player's level, and the log says so (`no era piece of this kind at the player's level yet, stays`). Chests and leveled lists were not affected.
+
 ## 1.4.1
 
 - Septims placed by hand and coin purses in tombs (by Bethesda or a mod): a pile on an altar, coins on the floor, the purse by a skeleton become treasure of the same value as they load. The pile's size picks a tier (1 to 24 septims: silver ore; 25 to 99: silver ore, gold ore, silver ingot, silver and gold rings, silver necklace; 100 and more: gold ingot, gems, gold necklace, gem-set silver rings; stalhrim too on Solstheim; Dwemer cogs, scrap metal, ingots and gems in Dwemer ruins), the reference picks one treasure the pile is worth, as many as its value allows, the remainder one more by chance. A pile that gives nothing is hidden. The same every time, nothing in the save. A purse's gold is drawn from its own list; purses already taken are left alone. Owned and quest coins stay. `"coins"` in each family's `"placed"`; off with `"treasure": false` or when C.O.I.N. is loaded.

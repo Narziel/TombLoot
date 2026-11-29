@@ -593,8 +593,8 @@ namespace Swap
 			return rank;
 		}
 
-		// One piece among those of the player's level (the lowest ones when none is reached yet), chosen by
-		// the reference: the same each time, nothing in the save.
+		// One piece among those of the player's level, chosen by the reference: the same each time, nothing in
+		// the save. None reached yet (an ebony shield at level 38 and nothing else): nullptr, the piece stays.
 		template <class Pieces>
 		RE::TESBoundObject* PickFor(const RE::TESObjectREFR* a_ref, const Pieces& a_pieces)
 		{
@@ -607,12 +607,7 @@ namespace Swap
 				}
 			}
 			if (choice.empty()) {
-				const auto lowest = std::ranges::min_element(a_pieces, {}, [](const auto& a_p) { return a_p.second; })->second;
-				for (const auto& [piece, min] : a_pieces) {
-					if (min == lowest) {
-						choice.push_back(piece);
-					}
-				}
+				return nullptr;
 			}
 			std::uint64_t seed = a_ref->GetFormID() * 0x9E3779B97F4A7C15ULL;
 			seed ^= seed >> 31;
@@ -688,6 +683,11 @@ namespace Swap
 					return nullptr;
 				}
 				auto* pick = PickFor(a_ref, pieces);
+				if (!pick) {
+					logger::info("[Placed] {} (mod): {}: no era piece of this kind at the player's level yet, stays | ref 0x{:08X} | {}", family.name,
+						Forms::Named(a_base), a_ref->GetFormID(), PlaceName(a_location));
+					return nullptr;
+				}
 				logger::info("[Placed] {} (mod): {} -> {} | ref 0x{:08X} from {} | {}", family.name, Forms::Named(a_base), Forms::Named(pick),
 					a_ref->GetFormID(), a_ref->GetFile(0)->GetFilename(), PlaceName(a_location));
 				return pick;
@@ -719,6 +719,11 @@ namespace Swap
 					return nullptr;  // no era piece of this kind (a mace…): it stays
 				}
 				auto* pick = PickFor(a_ref, pieces);
+				if (!pick) {
+					logger::info("[Placed] {}: {}: no era piece of this kind at the player's level yet, stays | ref 0x{:08X} | {}", family.name,
+						Forms::Named(a_base), a_ref->GetFormID(), PlaceName(a_location));
+					return nullptr;
+				}
 				logger::info("[Placed] {}: {} -> {} | ref 0x{:08X} | {}", family.name, Forms::Named(a_base), Forms::Named(pick), a_ref->GetFormID(),
 					PlaceName(a_location));
 				return pick;
