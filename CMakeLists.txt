@@ -2,7 +2,7 @@
 
 project(
 	TombLoot
-	VERSION 1.4.2
+	VERSION 1.4.3
 	LANGUAGES CXX
 )
 

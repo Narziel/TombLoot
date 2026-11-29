@@ -563,7 +563,8 @@ namespace Swap
 		{
 			bool typed = false;
 			const RE::BGSLocation* root = a_location;
-			for (const auto* loc = a_location; loc; loc = loc->parentLoc) {
+			int depth = 0;
+			for (const auto* loc = a_location; loc && depth < 32; loc = loc->parentLoc, ++depth) {  // a mod's parent loop must not hang
 				typed = typed || std::ranges::any_of(a_family.locTypes, [&](const auto& a_type) { return loc->HasKeywordString(a_type); });
 				root = loc;
 			}
@@ -798,13 +799,13 @@ namespace Swap
 		// (in memory only, not in the save).
 		// Septims a form gives (Gold001 or a leveled list of gold, drawn as the engine does: chance none, use all,
 		// count), seeded by the reference.
-		int DrawSeptims(RE::TESForm* a_form, std::uint16_t a_level, std::uint64_t& a_seed, int a_depth = 0)
+		int DrawSeptims(RE::TESForm* a_form, std::uint16_t a_level, std::uint64_t& a_seed, int& a_budget, int a_depth = 0)
 		{
 			if (a_form == septim) {
 				return 1;
 			}
 			auto* list = a_form ? a_form->As<RE::TESLevItem>() : nullptr;
-			if (!list || a_depth > 16) {
+			if (!list || a_depth > 16 || --a_budget < 0) {  // the budget bounds nested "use all" lists
 				return 0;
 			}
 			if (list->chanceNone > 0 && static_cast<int>(NextSeed(a_seed) % 100) < list->chanceNone) {
@@ -827,11 +828,11 @@ namespace Swap
 			int total = 0;
 			if (list->llFlags & RE::TESLeveledList::kUseAll) {
 				for (const auto* entry : eligible) {
-					total += entry->count * DrawSeptims(entry->form, a_level, a_seed, a_depth + 1);
+					total += entry->count * DrawSeptims(entry->form, a_level, a_seed, a_budget, a_depth + 1);
 				}
 			} else {
 				const auto* entry = eligible[static_cast<std::size_t>(NextSeed(a_seed) % eligible.size())];
-				total = entry->count * DrawSeptims(entry->form, a_level, a_seed, a_depth + 1);
+				total = entry->count * DrawSeptims(entry->form, a_level, a_seed, a_budget, a_depth + 1);
 			}
 			return total;
 		}
@@ -839,13 +840,33 @@ namespace Swap
 		// A coin purse (flora whose harvest is gold: CoinPurseSmall, Medium, Large).
 		std::unordered_set<RE::TESForm*> coinFlora;
 
-		bool GivesSeptims(RE::TESForm* a_form, int a_depth = 0)
+		// Each list is looked at once (a_seen remembers the answer): nested harvest lists of big load orders made
+		// the walk without it exponential, and the game hung at launch (1.4.1, 1.4.2).
+		bool GivesSeptims(RE::TESForm* a_form, std::unordered_map<RE::TESForm*, bool>& a_seen)
 		{
+			if (!a_form) {
+				return false;
+			}
 			if (a_form == septim) {
 				return true;
 			}
-			auto* list = a_form ? a_form->As<RE::TESLevItem>() : nullptr;
-			return list && a_depth <= 16 && std::ranges::any_of(list->entries, [&](const auto& a_e) { return GivesSeptims(a_e.form, a_depth + 1); });
+			auto* list = a_form->As<RE::TESLevItem>();
+			if (!list) {
+				return false;
+			}
+			if (auto it = a_seen.find(list); it != a_seen.end()) {
+				return it->second;  // known, or being looked at (a loop): false
+			}
+			a_seen[list] = false;
+			bool gives = false;
+			for (const auto& entry : list->entries) {
+				if (GivesSeptims(entry.form, a_seen)) {
+					gives = true;
+					break;
+				}
+			}
+			a_seen[list] = gives;
+			return gives;
 		}
 
 		void SwapCoins(RE::TESObjectREFR* a_ref, const RE::BGSLocation* a_location, bool a_purse)
@@ -862,7 +883,8 @@ namespace Swap
 				}
 				const auto* player = RE::PlayerCharacter::GetSingleton();
 				const auto  level = static_cast<std::uint16_t>((std::max)(player ? static_cast<int>(player->GetLevel()) : 1, 1));
-				coins = DrawSeptims(a_ref->GetBaseObject()->As<RE::TESFlora>()->produceItem, level, seed);
+				int budget = 1000;
+				coins = DrawSeptims(a_ref->GetBaseObject()->As<RE::TESFlora>()->produceItem, level, seed, budget);
 			}
 			const auto  tier = std::ranges::find_if(family->coins | std::views::reverse, [&](const auto& a_t) { return a_t.min <= coins; });
 			const char* what = a_purse ? " (purse)" : "";
@@ -903,6 +925,19 @@ namespace Swap
 
 		void SwapPlaced(RE::TESObjectREFR* a_ref)
 		{
+			// Never wait here: this runs on the cell loading threads, and Apply (main thread, at each game load)
+			// takes the lock for writing. A reference that comes while Apply runs is left as it is this time.
+			// Not reentrant either (a swap that loads another reference on the same thread).
+			static thread_local bool busy = false;
+			if (busy) {
+				return;
+			}
+			std::shared_lock lock{ placedLock, std::try_to_lock };
+			if (!lock.owns_lock()) {
+				return;
+			}
+			busy = true;
+			const struct Reset { ~Reset() { busy = false; } } reset;
 			auto*      base = a_ref ? a_ref->GetBaseObject() : nullptr;
 			const bool coin = base && base == septim;
 			const bool purse = base && !coin && coinFlora.contains(base);
@@ -924,7 +959,6 @@ namespace Swap
 			if (!location) {
 				return;
 			}
-			std::shared_lock lock{ placedLock };
 			if (std::ranges::none_of(placedFamilies, [&](const auto& a_f) { return PlaceMatches(a_f, location); })) {
 				return;
 			}
@@ -1211,8 +1245,9 @@ namespace Swap
 		placedFamilies.clear();
 		septim = RE::TESForm::LookupByID(0x00000F);  // Gold001
 		coinFlora.clear();
+		std::unordered_map<RE::TESForm*, bool> seen;
 		for (auto* flora : RE::TESDataHandler::GetSingleton()->GetFormArray<RE::TESFlora>()) {
-			if (flora && GivesSeptims(flora->produceItem)) {
+			if (flora && GivesSeptims(flora->produceItem, seen)) {
 				coinFlora.insert(flora);
 			}
 		}

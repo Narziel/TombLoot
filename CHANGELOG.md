@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 1.4.3
+
+- Fix: the game could hang on the loading screen at launch, before the main menu (1.4.1 and 1.4.2). Looking for coin purses, TombLoot walked every harvest list of the load order without remembering the lists it had already seen; with nested harvest lists shared by many flora, the walk never ended. Each list is now read once.
+- The lists are applied again before a save loads instead of after (`kPreLoadGame`), while no cell is loading yet, and the placed objects' hook never waits on them: a reference that loads during an application is left as it is that time. The walk up parent locations stops after 32 steps, and drawing a purse's gold after 1000.
+
 ## 1.4.2
 
 - Fix: gear placed by hand in a tomb could become an era piece far above the player's level. When no era piece of its kind was available at that level, the lowest one of the list was taken anyway: without Ancient Nord Armoury or MorrowLoot, the only ancient shield is the ebony shield (level 38), so the iron shield at the entrance of Bleak Falls Barrow became ebony at level 3. Now the piece stays as it is until an era piece of its kind is within the player's level, and the log says so (`no era piece of this kind at the player's level yet, stays`). Chests and leveled lists were not affected.

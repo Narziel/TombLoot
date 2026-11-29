@@ -31,9 +31,11 @@ namespace
 				}
 			}
 			break;
-		case SKSE::MessagingInterface::kPostLoadGame:
+		case SKSE::MessagingInterface::kPreLoadGame:
 		case SKSE::MessagingInterface::kNewGame:
-			// The config is read again, so a change applies without restarting the game.
+			// The config is read again, so a change applies without restarting the game. Before the save loads,
+			// not after: at kPostLoadGame the cells around the player are still loading on other threads, whose
+			// placed-objects hook reads what Apply rewrites (1.4.0 to 1.4.2 could hang the loading screen).
 			Step("Swap (game load)", [] { Swap::Apply(Config::Load()); });
 			break;
 		default:
