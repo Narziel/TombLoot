@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## Unreleased
+
+- Leveled placed objects (XLIB) whose list is a generic list the family replaces in its chests are drawn from the era list, as in the chests: the `LItemWeaponDagger` on a table of Angarvunde gave a steel dagger (a mod's, put in the list by Reforging), kept since there is no Ancient Nord dagger; it now gives what a barrow chest gives, an Ancient Nord sword or war axe. If the era list gives nothing at the player's level, the list is drawn as is. The log shows the era list (`leveled base … -> …`).
+- Placed objects: a location with a type of its own under a tomb is no longer taken for the tomb. The nearest location with a type decides: a crypt's sub-locations without one still count as the crypt, but a Falmer hive or a mine under a crypt (Forgotten Dungeons' Darkside Cave and Unknown Mine, under Forgotten River Tomb) keeps its gear and septims. Generic types (`LocTypeDungeon`, `LocTypeClearable`, `LocTypeHabitation`) do not count.
+- Draugr Weaponry: its five ancient Nord shields join the tombs' shield list (levels 1 to 18), Solstheim's too. Without the mod, they are skipped.
+
 ## 1.4.3
 
 - Fix: the game could hang on the loading screen at launch, before the main menu (1.4.1 and 1.4.2). Looking for coin purses, TombLoot walked every harvest list of the load order without remembering the lists it had already seen; with nested harvest lists shared by many flora, the walk never ended. Each list is now read once.

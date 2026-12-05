@@ -177,6 +177,13 @@
 		"ancient_shield": {
 			"items": [
 				"AncientNordArmo(u)ryEXTREMESE.esp|0x000835", // ArmorDraugrShield
+				// Draugr Weaponry's shields (armor rating in brackets): iron at 1, steel at 5, the honed and
+				// knight variants spread above.
+				{ "form": "DraugrweapShieldsSSE_EN.esp|0x02F045", "level": 1 },  // ancient Nord shield, banded iron (25)
+				{ "form": "DraugrweapShieldsSSE_EN.esp|0x040828", "level": 5 },  // spiked ancient Nord shield, steel (18)
+				{ "form": "DraugrweapShieldsSSE_EN.esp|0x032C45", "level": 8 },  // honed ancient Nord shield (28)
+				{ "form": "DraugrweapShieldsSSE_EN.esp|0x027086", "level": 12 }, // ancient Nord knight shield (35)
+				{ "form": "DraugrweapShieldsSSE_EN.esp|0x02F047", "level": 18 }, // honed ancient Nord knight shield (40)
 				// Not the draugr shield list (LItemDraugrShield): an iron shield in vanilla and MorrowLoot,
 				// Dragonborn's battered iron shield with Open World Loot.
 				{ "form": "MLU.esp|0x05CACA", "level": 21 },  // ANHShield, Ancient Nord Hero shield (MorrowLoot Ultimate)

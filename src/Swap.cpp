@@ -400,6 +400,9 @@ namespace Swap
 			std::vector<std::string>                                        locTypes;
 			std::vector<std::string>                                        rootPlugins;
 			std::unordered_map<RE::TESForm*, std::vector<RE::TESLevItem*>> targets;
+			// Generic list -> its era list, as in the chests: a leveled base (XLIB) of one of them is drawn from the
+			// era list (LItemWeaponDagger on a barrow table gives what a barrow chest gives).
+			std::unordered_map<RE::TESForm*, RE::TESLevItem*> listTargets;
 			// For pieces placed by mods, or defined by mods: every piece the era lists can give (already of
 			// the era), the era keywords, and the base game pieces among them, with their level and rank.
 			struct Vanilla
@@ -559,13 +562,43 @@ namespace Swap
 			}
 		}
 
+		// A location with a type of its own (LocTypeFalmerHive, LocTypeMine...), not just the generic ones every
+		// dungeon has.
+		bool OwnType(const RE::BGSLocation* a_location)
+		{
+			static constexpr std::array kGeneric{ "LocTypeDungeon"sv, "LocTypeClearable"sv, "LocTypeHabitation"sv,
+				"LocTypeHabitationHasInn"sv };
+			for (std::uint32_t i = 0; i < a_location->numKeywords; ++i) {
+				const auto* kw = a_location->keywords[i];
+				const char* edid = kw ? kw->GetFormEditorID() : nullptr;
+				if (!edid) {
+					continue;
+				}
+				const std::string_view name{ edid };
+				if (name.size() > 7 && SameText(name.substr(0, 7), "LocType") &&
+					std::ranges::none_of(kGeneric, [&](auto a_generic) { return SameText(name, a_generic); })) {
+					return true;
+				}
+			}
+			return false;
+		}
+
 		bool PlaceMatches(const PlacedFamily& a_family, const RE::BGSLocation* a_location)
 		{
+			// The nearest location with a type decides: a crypt's sub-locations without one are the crypt, but a
+			// Falmer hive or a mine under a crypt (Forgotten Dungeons) is not.
 			bool typed = false;
+			bool decided = false;
 			const RE::BGSLocation* root = a_location;
 			int depth = 0;
 			for (const auto* loc = a_location; loc && depth < 32; loc = loc->parentLoc, ++depth) {  // a mod's parent loop must not hang
-				typed = typed || std::ranges::any_of(a_family.locTypes, [&](const auto& a_type) { return loc->HasKeywordString(a_type); });
+				if (!decided) {
+					if (std::ranges::any_of(a_family.locTypes, [&](const auto& a_type) { return loc->HasKeywordString(a_type); })) {
+						typed = decided = true;
+					} else if (OwnType(loc)) {
+						decided = true;
+					}
+				}
 				root = loc;
 			}
 			if (!typed) {
@@ -758,9 +791,15 @@ namespace Swap
 
 		// The draw of a leveled list as the engine makes it (entries up to the player's level, only the highest
 		// level unless the list takes every level, chance none), seeded by the reference. nullptr: nothing, or not
-		// a weapon or armor piece.
-		RE::TESBoundObject* Draw(RE::TESForm* a_form, std::uint16_t a_level, std::uint64_t& a_seed, int a_depth = 0)
+		// a weapon or armor piece. a_redirect: generic lists met on the way are drawn from their era list instead.
+		RE::TESBoundObject* Draw(RE::TESForm* a_form, std::uint16_t a_level, std::uint64_t& a_seed,
+			const std::unordered_map<RE::TESForm*, RE::TESLevItem*>* a_redirect = nullptr, int a_depth = 0)
 		{
+			if (a_redirect && a_form) {
+				if (auto it = a_redirect->find(a_form); it != a_redirect->end()) {
+					a_form = it->second;
+				}
+			}
 			auto* list = a_form ? a_form->As<RE::TESLevItem>() : nullptr;
 			if (!list) {
 				return a_form && (a_form->Is(RE::FormType::Weapon) || a_form->Is(RE::FormType::Armor)) ? static_cast<RE::TESBoundObject*>(a_form) : nullptr;
@@ -786,7 +825,7 @@ namespace Swap
 				return nullptr;
 			}
 			const auto* entry = eligible[static_cast<std::size_t>(NextSeed(a_seed) % eligible.size())];
-			return Draw(entry->form, a_level, a_seed, a_depth + 1);
+			return Draw(entry->form, a_level, a_seed, a_redirect, a_depth + 1);
 		}
 
 		// After InitItemImpl, before the piece's 3D loads: a generic piece placed by Bethesda in a tomb becomes an
@@ -971,13 +1010,29 @@ namespace Swap
 				const auto*   player = RE::PlayerCharacter::GetSingleton();
 				const auto    level = static_cast<std::uint16_t>((std::max)(player ? static_cast<int>(player->GetLevel()) : 1, 1));
 				std::uint64_t seed = a_ref->GetFormID() ^ 0x5A17E5EEDULL;
-				auto*         drawn = Draw(xlib->levItem, level, seed);
+				// The generic lists are drawn from the era list the family gives them in its chests.
+				const auto family = std::ranges::find_if(placedFamilies,
+					[&](const auto& a_f) { return !a_f.listTargets.empty() && PlaceMatches(a_f, location); });
+				const auto* redirect = family != placedFamilies.end() ? &family->listTargets : nullptr;
+				std::string eraList;
+				if (redirect) {
+					if (auto it = redirect->find(xlib->levItem); it != redirect->end()) {
+						eraList = " -> " + Forms::Label(it->second);
+					}
+				}
+				auto*       drawn = Draw(xlib->levItem, level, seed, redirect);
+				if (!drawn && redirect) {
+					eraList.clear();
+					seed = a_ref->GetFormID() ^ 0x5A17E5EEDULL;
+					drawn = Draw(xlib->levItem, level, seed);  // the era list gives nothing at this level: the list as is
+				}
 				if (!drawn) {
 					return;  // nothing drawn (chance none): left to the engine
 				}
 				auto* pick = EraPick(a_ref, drawn, location);
-				logger::info("[Placed] leveled base {} drawn: {}{} | ref 0x{:08X} | {}", Forms::Label(xlib->levItem), Forms::Named(drawn),
-					pick ? " (replaced)" : " (kept)", a_ref->GetFormID(), PlaceName(location));
+				logger::info("[Placed] leveled base {}{} drawn: {}{} | ref 0x{:08X} | {}", Forms::Label(xlib->levItem),
+					eraList, Forms::Named(drawn), pick ? " (replaced)" : " (kept)",
+					a_ref->GetFormID(), PlaceName(location));
 				a_ref->extraList.RemoveByType(RE::ExtraDataType::kLeveledItemBase);
 				a_ref->SetObjectReference(pick ? pick : drawn);
 				if (pick) {
@@ -1040,6 +1095,9 @@ namespace Swap
 			for (const auto& [toList, sources] : a_bySource) {
 				for (auto* source : sources) {
 					auto* target = a_table.at(source);
+					if (source->Is(RE::FormType::LeveledItem)) {
+						family.listTargets.emplace(source, target);
+					}
 					std::unordered_set<RE::TESForm*> leaves;
 					CollectAll(source, leaves);
 					for (auto* leaf : leaves) {
