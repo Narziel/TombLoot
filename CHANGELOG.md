@@ -1,6 +1,6 @@
 ﻿# Changelog
 
-## Unreleased
+## 1.4.4
 
 - The extra septims of the Golden Touch perk and of the Imperials' luck (1 to 9 coins in each ruin urn, barrow chest and alcove corpse, and on draugr) become silver ore of the same average value, like the rest of the tombs' change; the perk's larger gold in barrow chests (20 to 100 coins) becomes silver ore, a silver ingot or gold ore. Still only for a player who has the perk or the race: a created list can take the chance of another list, its global included (`"chance_from"`), and hold another created list (`"@name"`). Everywhere else these septims are unchanged.
 - Gear, septims and coin purses placed in tombs by a plain `.esp` (Dungeons Revisited: an iron helmet and a purse on an altar of Bleak Falls Barrow) were never replaced: the game makes the objects of such plugins at launch, before TombLoot has its lists. They are now looked at just before they are shown, with the same rules. Pieces tied to a quest alias, an enable parent or a linked reference stay.

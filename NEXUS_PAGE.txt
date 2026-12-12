@@ -96,7 +96,7 @@ TombLoot does not live in a plugin. It works [color=#e6a84a][b]at launch, in mem
 [list]
 [*]Bandit camps, forts, merchants, NPC outfits: the living keep their gear.
 [*]Uniques, artifacts, quest items, owned objects, and the rewards that Bethesda and Open World Loot put in specific chests.
-[*]Gems, ingots, potions, scrolls, jewelry, and the gold of perks (Golden Touch, Imperial Luck).
+[*]Gems, ingots, potions, scrolls and jewelry.
 [*]Falmer hives: the Falmer prey on today's travellers, so iron in their nests makes sense.
 [/list]
 
@@ -159,7 +159,7 @@ TombLoot is part of a small family of mods for a world that makes sense. Each on
 
 [size=4][color=#e6b65c][b]License and source[/b][/color][/size]
 
-TombLoot is free software under the GNU General Public License v3 or later. The source code is on [url=https://github.com/Narziel/TombLoot]GitHub[/url] (one tag per version, the latest is v1.4.3). It links CommonLibSSE-NG and several MIT/BSD libraries; their notices are in [font=Courier New]THIRD_PARTY_LICENSES.txt[/font].
+TombLoot is free software under the GNU General Public License v3 or later. The source code is on [url=https://github.com/Narziel/TombLoot]GitHub[/url] (one tag per version, the latest is v1.4.4). It links CommonLibSSE-NG and several MIT/BSD libraries; their notices are in [font=Courier New]THIRD_PARTY_LICENSES.txt[/font].
 
 [center][i][color=#9fb8bd]May the dead keep their own.[/color][/i][/center]
 
@@ -245,6 +245,13 @@ TombLoot is released under the GNU General Public License v3 or later. You may u
 ---------------------------------------------------------------------
 ONGLET « Logs » (changelog, une ligne par point)
 ---------------------------------------------------------------------
+
+1.4.4
+- Fix: gear, septims and coin purses placed in tombs by many mods (Dungeons Revisited and other plain .esp files) were never replaced. They now are, with the same rules as before.
+- The extra septims given in barrows by the Golden Touch perk and by the Imperials' luck become silver ore, silver ingots or gold ore. You still only get them with the perk or the race.
+- A Falmer hive or a mine under a tomb (Forgotten Dungeons) is no longer treated as the tomb: its gear and septims stay.
+- Leveled items placed by hand in barrows follow the same era lists as the chests (no more modern dagger on a table).
+- Draugr Weaponry: its ancient Nord shields can be found in tombs.
 
 1.4.3
 - Fix: with some load orders, the game hung on the loading screen at launch, before the main menu (1.4.1 and 1.4.2). Thanks to renatornt2821 for the log.
