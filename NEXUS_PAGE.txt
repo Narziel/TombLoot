@@ -58,7 +58,7 @@ In Skyrim, a barrow sealed for three thousand years draws its treasure from the 
 [*][color=#e6a84a][b]Nordic barrows[/b][/color] — Ancient Nord blades and honed steel, Ancient Nord armor, draugr arrows, and the frost-enchanted weapons of the draugr lords. The great boss chests hold the finest pieces of the age.
 [*][color=#e6a84a][b]The barrows of Solstheim[/b][/color] — The same ancient gear, and at high level, [b]stalhrim[/b]: the enchanted ice that only the ancient Nords of Solstheim knew how to work. You will find it there, and nowhere else.
 [*][color=#e6a84a][b]Dwemer ruins[/b][/color] — Dwarven weapons, Dwarven armor, enchanted Dwarven gear, in Skyrim and on Solstheim. The Deep Folk did not forge steel shields.
-[*][color=#e6a84a][b]Treasure, not septims[/b][/color] — The Septim coin was struck in the Second Era, long after these tombs were sealed. Their gold becomes silver and gold ingots, ore and gems (Dwarven metal in the ruins) of the [color=#e6a84a][b]same value[/b][/color], at the same levels. Worth as much, but you have to sell it. Prefer septims? One line in the config turns it off. With C.O.I.N., it steps aside by itself and leaves the tombs to its ancient coins.
+[*][color=#e6a84a][b]Treasure, not septims[/b][/color] — The Septim coin was struck in the Second Era, long after these tombs were sealed. Their gold becomes [color=#e6a84a][b]the jewelry of the dead[/b][/color], gems, gold and a little ore (Dwarven metal in the ruins), at the same levels. Worth about as much, but you have to sell it. Prefer septims? One line in the config turns it off. With C.O.I.N., it steps aside by itself and leaves the tombs to its ancient coins.
 [*][color=#e6a84a][b]The highest levels[/b][/color] — [color=#e6a84a][b]Ebony comes at level 38[/b][/color], as Bethesda intended. With Open World Loot or MorrowLoot Ultimate, which ban random ebony, it stays out by itself.
 [/list]
 
@@ -72,9 +72,9 @@ Dungeon mods lay out their own gear too: a steel helmet by a sarcophagus, an iro
 
 [size=4][color=#e6b65c][b]New in 1.4.1: the coins on the altar[/b][/color][/size]
 
-The septims scattered on a barrow altar and the coin purse beside a skeleton are now treasure of the same value: silver ore for a few coins, a silver ring or gold ore for a purse, a gold necklace, a ruby or a gem-set ring for a real hoard, Dwemer metal and cogs in the ruins. A single stray coin is usually gone: one septim is not worth a nugget.
+The septims scattered on a barrow altar and the coin purse beside a skeleton are now treasure of the same value: silver ore for a few coins, a silver ring or necklace for a purse, a gold necklace, a ruby or a gem-set ring for a real hoard, Dwemer metal and cogs in the ruins. A single stray coin is usually gone: one septim is not worth a nugget.
 
-Only the [i]object[/i] of each loot entry changes. Levels, quantities and chances stay exactly as your load order set them: [color=#e6a84a][b]not more loot, not less, only loot of the right age.[/b][/color]
+Only the [i]object[/i] of each loot entry changes. Levels, quantities and chances stay as your load order set them; only the small change of the barrows is rarer, since a ring is worth more than a few coins: [color=#e6a84a][b]not more loot, only loot of the right age.[/b][/color]
 
 [center][img]https://raw.githubusercontent.com/Narziel/BannerLoot/main/art/page/tombloot/h-why-your-loot-overhaul-was-not-enough.png[/img][/center]
 
@@ -245,6 +245,10 @@ TombLoot is released under the GNU General Public License v3 or later. You may u
 ---------------------------------------------------------------------
 ONGLET « Logs » (changelog, une ligne par point)
 ---------------------------------------------------------------------
+
+1.4.5
+- Barrow treasure: less silver ore, more jewelry. The small change of chests, urns and draugr is rarer, and most often a silver ring or necklace instead of ore.
+- Boss chests no longer give heaps of silver ingots: gold necklaces, gem-set rings, gems and gold of about the same value.
 
 1.4.4
 - Fix: gear, septims and coin purses placed in tombs by many mods (Dungeons Revisited and other plain .esp files) were never replaced. They now are, with the same rules as before.

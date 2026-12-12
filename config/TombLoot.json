@@ -194,46 +194,61 @@
 		},
 
 		// Treasure instead of septims. The Septim coin dates from the Second Era; the dead of the
-		// barrows and the Dwemer were gone long before. Their gold becomes bullion, ore and gems of the
+		// barrows and the Dwemer were gone long before. Their gold becomes jewelry, gems, bullion and ore of the
 		// same average value, at the same levels: worth as much, but it must be sold (or worked).
 		// To keep septims in tombs, set "treasure" to false at the top of this file.
-		// Values: silver ingot 50, gold ore 50, gold ingot 100, garnet 100, flawless garnet 150,
+		// Values: silver ring 30, silver necklace 60, gold ring 75, gold necklace 120, silver garnet ring 160,
+		// silver amethyst ring 180, silver ruby ring 260, silver ingot 50, gold ore 50, gold ingot 100, garnet 100, flawless garnet 150,
 		// amethyst 120, ruby 200, Dwarven metal ingot 30, Dwarven scrap metal 15, silver ore 25, cog 5.
 		// Boss chest gold (50, 100, 150, 200, 250 coins at levels 1, 6, 11, 16, 21; one amount, the
-		// highest reached): two treasures of that value at each level.
+		// highest reached): three or four treasures of about that value at each level, jewelry above all. No heaps of
+		// silver ingots (3 and 5 at levels 11 and 21 until 1.4.4).
 		"ancient_treasure": { "pick": "highest", "items": [
+			{ "form": "Skyrim.esm|0x09171B", "level": 1 },              // silver necklace (60)
 			{ "form": "Skyrim.esm|0x05ACE3", "level": 1 },              // silver ingot (50)
 			{ "form": "Skyrim.esm|0x05ACDE", "level": 1 },              // gold ore (50)
-			{ "form": "Skyrim.esm|0x05AD9E", "level": 6 },              // gold ingot (100)
+			{ "form": "Skyrim.esm|0x0877D5", "level": 6 },              // gold necklace (120)
 			{ "form": "Skyrim.esm|0x063B45", "level": 6 },              // garnet (100)
-			{ "form": "Skyrim.esm|0x05ACE3", "level": 11, "count": 3 }, // silver ingots (150)
+			{ "form": "Skyrim.esm|0x05AD9E", "level": 6 },              // gold ingot (100)
+			{ "form": "Skyrim.esm|0x0877AB", "level": 11 },             // silver garnet ring (160)
+			{ "form": "Skyrim.esm|0x01CF2B", "level": 11, "count": 2 }, // gold rings (150)
 			{ "form": "Skyrim.esm|0x068521", "level": 11 },             // flawless garnet (150)
+			{ "form": "Skyrim.esm|0x0877A7", "level": 16 },             // silver amethyst ring (180)
 			{ "form": "Skyrim.esm|0x063B42", "level": 16 },             // ruby (200)
 			{ "form": "Skyrim.esm|0x05AD9E", "level": 16, "count": 2 }, // gold ingots (200)
-			{ "form": "Skyrim.esm|0x05ACE3", "level": 21, "count": 5 }, // silver ingots (250)
+			{ "form": "Skyrim.esm|0x0877B1", "level": 21 },             // silver ruby ring (260)
+			{ "form": "Skyrim.esm|0x0877D5", "level": 21, "count": 2 }, // gold necklaces (240)
 			{ "form": "Skyrim.esm|0x063B46", "level": 21, "count": 2 }  // amethysts (240)
 		] },
 		// Solstheim: the same, and a piece of stalhrim at the highest level.
 		"solstheim_treasure": { "extends": "ancient_treasure", "pick": "highest", "items": [
 			{ "form": "Dragonborn.esm|0x02B06B", "level": 21 }          // stalhrim (200)
 		] },
-		// The 20 coins of an ordinary barrow chest, coin by coin: 1 in 25 is a nugget of silver ore
-		// (worth 25), so 20 coins give about 20 in value.
-		"ancient_coin": { "chance_none": 96, "items": [ "Skyrim.esm|0x05ACDF" ] },  // silver ore
-		// Loose change (1 to 9 coins) in barrow chests and alcove corpses, and on the draugr.
-		"ancient_change": { "chance_none": 85, "items": [ "Skyrim.esm|0x05ACDF" ] },
-		"ancient_change25": { "chance_none": 96, "items": [ "Skyrim.esm|0x05ACDF" ] },
-		// The loose change of a ruin urn (1 to 9 coins, 5 on average): 1 in 5 is a nugget of silver ore.
-		"ancient_urn_change": { "chance_none": 80, "items": [ "Skyrim.esm|0x05ACDF" ] },
-		// The extra change (1 to 9 coins) of the Golden Touch perk and of the Imperials' luck: the same ore, given
+		// Small change: rarer than its exact value would allow, and jewelry rather than ore. An item repeated
+		// in a list comes up more often.
+		// The 20 coins of an ordinary barrow chest, coin by coin: 1 in 50 gives something, so one chest in three.
+		"ancient_coin": { "chance_none": 98, "items": [
+			"Skyrim.esm|0x03B97C", "Skyrim.esm|0x03B97C", "Skyrim.esm|0x03B97C",  // silver ring (30)
+			"Skyrim.esm|0x09171B", "Skyrim.esm|0x09171B",                         // silver necklace (60)
+			"Skyrim.esm|0x01CF2B",                                                // gold ring (75)
+			"Skyrim.esm|0x05ACDF", "Skyrim.esm|0x05ACDF"                          // silver ore (25)
+		] },
+		// Loose change (1 to 9 coins) in barrow chests and alcove corpses, and on the draugr: a silver ring or ore.
+		"ancient_change": { "chance_none": 93, "items": [ "Skyrim.esm|0x03B97C", "Skyrim.esm|0x03B97C", "Skyrim.esm|0x05ACDF" ] },
+		"ancient_change25": { "chance_none": 98, "items": [ "Skyrim.esm|0x03B97C", "Skyrim.esm|0x03B97C", "Skyrim.esm|0x05ACDF" ] },
+		// The loose change of a ruin urn (1 to 9 coins): 1 urn in 10, silver ring, silver necklace or ore.
+		"ancient_urn_change": { "chance_none": 90, "items": [
+			"Skyrim.esm|0x03B97C", "Skyrim.esm|0x03B97C", "Skyrim.esm|0x09171B", "Skyrim.esm|0x05ACDF"
+		] },
+		// The extra change (1 to 9 coins) of the Golden Touch perk and of the Imperials' luck: the same as the urns, given
 		// only to a player who has them. "chance_from": the chance of that list, with the global the perk or race sets.
 		"ancient_golden_touch": { "chance_from": "Skyrim.esm|0x0424EB", "chance_none": 100, "items": [ "@ancient_urn_change" ] },
 		// The perk's gold in barrow chests (20 to 100 coins, 60 on average): one treasure of about that value.
 		"ancient_golden_touch_chest": { "chance_from": "Skyrim.esm|0x10FD8B", "chance_none": 100, "items": [
-			{ "form": "Skyrim.esm|0x05ACDF", "count": 2 },  // silver ore (50)
-			{ "form": "Skyrim.esm|0x05ACDF", "count": 3 },  // (75)
-			"Skyrim.esm|0x05ACE3",                          // silver ingot (50)
-			"Skyrim.esm|0x05ACDE"                           // gold ore (50)
+			{ "form": "Skyrim.esm|0x03B97C", "count": 2 },  // silver rings (60)
+			"Skyrim.esm|0x09171B",                          // silver necklace (60)
+			"Skyrim.esm|0x01CF2B",                          // gold ring (75)
+			{ "form": "Skyrim.esm|0x05ACDF", "count": 2 }   // silver ore (50)
 		] },
 		"ancient_imperial_luck": { "chance_from": "Skyrim.esm|0x0AA02C", "chance_none": 100, "items": [ "@ancient_urn_change" ] },
 		// Dwemer boss chest gold (50 to 250 coins at levels 1 to 21, one among all those reached).
@@ -303,15 +318,15 @@
 		// "coins": septims placed by hand (by anyone) become treasure, with "treasure" only. The highest tier
 		// the pile reaches ("min" coins) gives one of its items, chosen by the reference, as many as the pile is
 		// worth (item value from the game); the remainder gives one more by chance, so 12 septims give a silver
-		// ore 1 in 2. Only the items the pile is worth are chosen (32 septims: not a gold ore at 50). A pile that
+		// ring 2 in 5. Only the items the pile is worth are chosen (32 septims: not a necklace at 60). A pile that
 		// gives nothing is hidden. Coin purses (flora that gives septims) count their drawn gold.
 		"placed": { "loc_types": [ "LocTypeDraugrCrypt", "LocTypeDragonPriestLair" ], "coins": [
-			{ "min": 1, "items": [ "Skyrim.esm|0x05ACDF" ] },  // silver ore (25)
-			{ "min": 25, "items": [
+			{ "min": 1, "items": [ "Skyrim.esm|0x05ACDF" ] },   // silver ore (25)
+			{ "min": 10, "items": [ "Skyrim.esm|0x03B97C" ] },  // silver ring (30)
+			{ "min": 30, "items": [
 				"Skyrim.esm|0x05ACDF",  // silver ore (25)
 				"Skyrim.esm|0x03B97C",  // silver ring (30)
 				"Skyrim.esm|0x05ACDE",  // gold ore (50)
-				"Skyrim.esm|0x05ACE3",  // silver ingot (50)
 				"Skyrim.esm|0x09171B",  // silver necklace (60)
 				"Skyrim.esm|0x01CF2B"   // gold ring (75)
 			] },
@@ -522,8 +537,9 @@
 		"placed": { "loc_types": [ "LocTypeDraugrCrypt", "LocTypeDragonPriestLair" ], "root_plugins": [ "Dragonborn.esm" ], "coins": [
 			// The same as "nordic", and stalhrim (200) among the largest piles.
 			{ "min": 1, "items": [ "Skyrim.esm|0x05ACDF" ] },
-			{ "min": 25, "items": [ "Skyrim.esm|0x05ACDF", "Skyrim.esm|0x03B97C", "Skyrim.esm|0x05ACDE", "Skyrim.esm|0x05ACE3",
-				"Skyrim.esm|0x09171B", "Skyrim.esm|0x01CF2B" ] },
+			{ "min": 10, "items": [ "Skyrim.esm|0x03B97C" ] },
+			{ "min": 30, "items": [ "Skyrim.esm|0x05ACDF", "Skyrim.esm|0x03B97C", "Skyrim.esm|0x05ACDE", "Skyrim.esm|0x09171B",
+				"Skyrim.esm|0x01CF2B" ] },
 			{ "min": 100, "items": [ "Skyrim.esm|0x05AD9E", "Skyrim.esm|0x063B45", "Skyrim.esm|0x0877D5", "Skyrim.esm|0x063B46",
 				"Skyrim.esm|0x0877AB", "Skyrim.esm|0x0877A7", "Skyrim.esm|0x063B42", "Skyrim.esm|0x0877B1", "Dragonborn.esm|0x02B06B" ] }
 		] },
