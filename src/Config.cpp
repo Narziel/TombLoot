@@ -100,6 +100,9 @@ Config Config::Load()
 					list.fallback = fb->get<std::string>();
 				}
 				list.chanceNone = static_cast<std::int8_t>(std::clamp(value.value("chance_none", 0), 0, 100));
+				if (auto cf = value.find("chance_from"); cf != value.end() && cf->is_string()) {
+					list.chanceFrom = cf->get<std::string>();
+				}
 				list.highest = value.value("pick", "all"s) == "highest";
 				if (auto ex = value.find("extends"); ex != value.end() && ex->is_string()) {
 					list.extends = ex->get<std::string>();

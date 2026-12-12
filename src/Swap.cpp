@@ -108,6 +108,9 @@ namespace Swap
 			for (const auto& [name, spec] : a_config.created) {
 				auto& p = pending[name];
 				for (const auto& item : spec.items) {
+					if (item.form.starts_with('@')) {
+						continue;  // another created list: below, once they all exist
+					}
 					const bool wanted = (item.onlyIf.empty() || std::ranges::any_of(item.onlyIf, Loaded)) &&
 					                    std::ranges::none_of(item.unless, Loaded);
 					auto* form = wanted ? Forms::Resolve(item.form) : nullptr;
@@ -119,7 +122,7 @@ namespace Swap
 					}
 					p.entries.push_back({ form, item.count, item.level, 0, nullptr });
 				}
-				if (p.entries.empty()) {
+				if (p.entries.empty() && std::ranges::none_of(spec.items, [](const auto& a_item) { return a_item.form.starts_with('@'); })) {
 					continue;
 				}
 				auto*& list = made[name];
@@ -146,10 +149,31 @@ namespace Swap
 						fallback ? Forms::Label(fallback) : "none (its replacements are skipped)"s);
 					continue;
 				}
+				for (const auto& item : spec.items) {
+					if (!item.form.starts_with('@')) {
+						continue;
+					}
+					if (auto* sub = ResolveList(item.form); sub && sub != it->second) {
+						p.entries.push_back({ sub, item.count, item.level, 0, nullptr });
+					} else {
+						++p.missing;
+					}
+				}
 				if (fallback && fallback != it->second && std::ranges::none_of(p.entries, [](const auto& e) { return e.level <= 1; })) {
 					p.entries.push_back({ fallback, 1, 1, 0, nullptr });
 				}
 				Fill(name, it->second, p.entries, spec.chanceNone, spec.highest, p.missing);
+				// The chance of another list, as the load order leaves it: a perk or a race sets its global.
+				if (!spec.chanceFrom.empty()) {
+					if (const auto* source = ResolveList(spec.chanceFrom)) {
+						it->second->chanceNone = source->chanceNone;
+						it->second->chanceGlobal = source->chanceGlobal;
+						logger::info("[Created] @{}: chance of {} (none {} %, {})", name, Forms::Label(source), static_cast<int>(source->chanceNone),
+							source->chanceGlobal ? std::format("global now {}", source->chanceGlobal->value) : "no global"s);
+					} else {
+						logger::warn("[Created] @{}: \"chance_from\" {} not found, its own chance is kept", name, spec.chanceFrom);
+					}
+				}
 			}
 		}
 
@@ -962,7 +986,16 @@ namespace Swap
 			placedSwapped.fetch_add(1);
 		}
 
-		void SwapPlaced(RE::TESObjectREFR* a_ref)
+		// A reference of a plugin that is not a master (a plain .esp, Dungeons Revisited): the engine makes them all
+		// at launch, before the lists exist.
+		bool MadeAtLaunch(const RE::TESObjectREFR* a_ref)
+		{
+			const auto* file = a_ref->GetFile(0);
+			return file && !file->recordFlags.any(RE::TESFile::RecordFlag::kMaster);
+		}
+
+		// a_late: the piece is about to be shown (Load3D), long after its creation.
+		void SwapPlaced(RE::TESObjectREFR* a_ref, bool a_late = false)
 		{
 			// Never wait here: this runs on the cell loading threads, and Apply (main thread, at each game load)
 			// takes the lock for writing. A reference that comes while Apply runs is left as it is this time.
@@ -980,7 +1013,14 @@ namespace Swap
 			auto*      base = a_ref ? a_ref->GetBaseObject() : nullptr;
 			const bool coin = base && base == septim;
 			const bool purse = base && !coin && coinFlora.contains(base);
-			if (!base || !(coin || purse || base->Is(RE::FormType::Weapon) || base->Is(RE::FormType::Armor)) || a_ref->IsPersistent() || a_ref->IsDynamicForm()) {
+			if (!base || !(coin || purse || base->Is(RE::FormType::Weapon) || base->Is(RE::FormType::Armor)) || a_ref->IsDynamicForm()) {
+				return;
+			}
+			// A persistent piece is one a quest or a script knows. Those made at launch may all carry the flag: there,
+			// what ties the piece to something else decides.
+			if (a_late ? (a_ref->extraList.HasType(RE::ExtraDataType::kFromAlias) || a_ref->extraList.HasType(RE::ExtraDataType::kEnableStateParent) ||
+							 a_ref->extraList.HasType(RE::ExtraDataType::kLinkedRef)) :
+						 a_ref->IsPersistent()) {
 				return;
 			}
 			if (!a_ref->GetFile(0)) {
@@ -1056,6 +1096,48 @@ namespace Swap
 				SwapPlaced(a_ref);
 			}
 			static inline REL::Relocation<decltype(thunk)> func;
+		};
+
+		// The pieces made at launch, before this mod's lists: looked at when they are about to be shown, once for each
+		// base they have (a swapped piece keeps its new base until the next launch).
+		struct LateHook
+		{
+			static RE::NiAVObject* thunk(RE::TESObjectREFR* a_ref, bool a_background)
+			{
+				const auto* base = a_ref ? a_ref->GetBaseObject() : nullptr;
+				if (base && (base->Is(RE::FormType::Weapon) || base->Is(RE::FormType::Armor) || base->Is(RE::FormType::Flora) || base->GetFormID() == 0xF) &&
+					!a_ref->IsDynamicForm() && MadeAtLaunch(a_ref) && FirstTime(a_ref->GetFormID(), base->GetFormID())) {
+					SwapPlaced(a_ref, true);
+					if (const auto* now = a_ref->GetBaseObject(); now && now != base) {
+						FirstTime(a_ref->GetFormID(), now->GetFormID());
+					}
+				}
+				if (a_ref && base && a_ref->IsDisabled() && Hidden(a_ref->GetFormID())) {
+					return nullptr;  // a pile that gives nothing
+				}
+				return func(a_ref, a_background);
+			}
+
+			static bool FirstTime(RE::FormID a_ref, RE::FormID a_base)
+			{
+				std::scoped_lock guard{ seenLock };
+				const auto [it, added] = seen.try_emplace(a_ref, a_base);
+				if (!added && it->second == a_base) {
+					return false;
+				}
+				it->second = a_base;
+				return true;
+			}
+
+			static bool Hidden(RE::FormID a_ref)
+			{
+				std::scoped_lock guard{ seenLock };
+				return seen.contains(a_ref);
+			}
+
+			static inline std::mutex                                 seenLock;
+			static inline std::unordered_map<RE::FormID, RE::FormID> seen;  // reference -> base it was looked at with
+			static inline REL::Relocation<decltype(thunk)>           func;
 		};
 
 		// The family's generic pieces and the era lists they go to, and its coin list for septims placed by hand.
@@ -1289,7 +1371,8 @@ namespace Swap
 	{
 		REL::Relocation<std::uintptr_t> vtable{ RE::VTABLE_TESObjectREFR[0] };
 		PlacedHook::func = vtable.write_vfunc(0x13, PlacedHook::thunk);  // InitItemImpl: after the leveled base is drawn, before the 3D
-		logger::info("[Placed] hook installed (InitItemImpl of TESObjectREFR)");
+		LateHook::func = vtable.write_vfunc(0x6A, LateHook::thunk);  // Load3D: the pieces of plain .esp, made before the first one
+		logger::info("[Placed] hooks installed (InitItemImpl and Load3D of TESObjectREFR)");
 	}
 
 	std::uint32_t PlacedSwapped()

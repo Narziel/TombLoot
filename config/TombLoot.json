@@ -225,6 +225,17 @@
 		"ancient_change25": { "chance_none": 96, "items": [ "Skyrim.esm|0x05ACDF" ] },
 		// The loose change of a ruin urn (1 to 9 coins, 5 on average): 1 in 5 is a nugget of silver ore.
 		"ancient_urn_change": { "chance_none": 80, "items": [ "Skyrim.esm|0x05ACDF" ] },
+		// The extra change (1 to 9 coins) of the Golden Touch perk and of the Imperials' luck: the same ore, given
+		// only to a player who has them. "chance_from": the chance of that list, with the global the perk or race sets.
+		"ancient_golden_touch": { "chance_from": "Skyrim.esm|0x0424EB", "chance_none": 100, "items": [ "@ancient_urn_change" ] },
+		// The perk's gold in barrow chests (20 to 100 coins, 60 on average): one treasure of about that value.
+		"ancient_golden_touch_chest": { "chance_from": "Skyrim.esm|0x10FD8B", "chance_none": 100, "items": [
+			{ "form": "Skyrim.esm|0x05ACDF", "count": 2 },  // silver ore (50)
+			{ "form": "Skyrim.esm|0x05ACDF", "count": 3 },  // (75)
+			"Skyrim.esm|0x05ACE3",                          // silver ingot (50)
+			"Skyrim.esm|0x05ACDE"                           // gold ore (50)
+		] },
+		"ancient_imperial_luck": { "chance_from": "Skyrim.esm|0x0AA02C", "chance_none": 100, "items": [ "@ancient_urn_change" ] },
 		// Dwemer boss chest gold (50 to 250 coins at levels 1 to 21, one among all those reached).
 		"dwemer_treasure": { "items": [
 			{ "form": "Skyrim.esm|0x0DB8A2", "level": 1, "count": 2 },  // Dwarven metal ingots (60)
@@ -263,6 +274,8 @@
 			"Skyrim.esm|0x08850E",     // LootDraugrArrows15 (barrow chests: generic arrows until 1.2)
 			"Skyrim.esm|0x0B4203",     // LootDraugrArrows100
 			"Skyrim.esm|0x04F78C",     // DeathItemDraugrGold (coins on the draugr)
+			"Skyrim.esm|0x03AD7F", "Skyrim.esm|0x10FACC",  // DeathItemDraugr, DeathItemDraugrMage (gold of the Golden Touch perk and of the Imperials)
+			"ogCannibalDraugr.esp|0x0009F3", "ogCannibalDraugr.esp|0x0009F4", "TrueHel.esp|0x0A0E46",  // the same, copied by mods for their draugr
 			"Skyrim.esm|0x03AD7E",     // DeathItemDragonPriest (gold of the dragon priests)
 			"Skyrim.esm|0x10FCFC",     // LootUrnSmallTreasure30 (ruin urns; its gold list is shared with burnt corpses, so it is swapped here only)
 			"RoleRim - Loot.esp|0x000211"  // rr_Loot_Gold_Draugr (Roleplaying in Skyrim - Loot Overhaul: barrow chest gold)
@@ -329,6 +342,9 @@
 			{ "to": "@ancient_change", "from": [ "Skyrim.esm|0x037C2B" ], "treasure": true },    // LootGoldChange
 			{ "to": "@ancient_change25", "from": [ "Skyrim.esm|0x04F78D" ], "treasure": true },  // LootGoldChange25
 			{ "to": "@ancient_urn_change", "from": [ "Skyrim.esm|0x10FCFD" ], "treasure": true }, // LootUrnGoldChange (ruin urns)
+			{ "to": "@ancient_golden_touch", "from": [ "Skyrim.esm|0x0424EB" ], "treasure": true },  // LootPerkGoldenTouchChange
+			{ "to": "@ancient_golden_touch_chest", "from": [ "Skyrim.esm|0x10FD8B" ], "treasure": true },  // LootPerkGoldenTouch
+			{ "to": "@ancient_imperial_luck", "from": [ "Skyrim.esm|0x0AA02C" ], "treasure": true }, // LootImperialLuck
 			{ "to": "@ancient_robes", "from": [ "Skyrim.esm|0x10F9B5" ] },                       // LootEnchRobes10 (mage robes of the boss chest)
 			{
 				"to": "Skyrim.esm|0x0242FC", // LItemDraugr02Weapon1H
@@ -517,6 +533,9 @@
 			{ "to": "@ancient_coin", "from": [ "Skyrim.esm|0x00000F" ], "treasure": true },      // Gold001
 			{ "to": "@ancient_change", "from": [ "Skyrim.esm|0x037C2B" ], "treasure": true },    // LootGoldChange
 			{ "to": "@ancient_change25", "from": [ "Skyrim.esm|0x04F78D" ], "treasure": true },  // LootGoldChange25
+			{ "to": "@ancient_golden_touch", "from": [ "Skyrim.esm|0x0424EB" ], "treasure": true },  // LootPerkGoldenTouchChange
+			{ "to": "@ancient_golden_touch_chest", "from": [ "Skyrim.esm|0x10FD8B" ], "treasure": true },  // LootPerkGoldenTouch
+			{ "to": "@ancient_imperial_luck", "from": [ "Skyrim.esm|0x0AA02C" ], "treasure": true }, // LootImperialLuck
 			{
 				"to": "@solstheim_special",
 				"from": [

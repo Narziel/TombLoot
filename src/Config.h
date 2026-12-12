@@ -57,6 +57,7 @@ struct Config
 		std::string       fallback;
 		std::string       extends;  // name of another created list whose pieces come first
 		std::int8_t       chanceNone{ 0 };  // percent; keeps the chance of a list it replaces (10 % special loot)
+		std::string       chanceFrom;  // "Plugin|0xID" of a leveled list whose chance is used instead, its global included (gold of a perk)
 		bool              highest{ false };  // one piece among those of the highest level reached (Bethesda's boss gold), not among all
 	};
 
