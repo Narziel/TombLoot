@@ -106,6 +106,7 @@ TombLoot does not live in a plugin. It works [color=#e6a84a][b]at launch, in mem
 [*][color=#e6a84a][b]Open World Loot[/b][/color] — tested. TombLoot puts back the Dwarven-only and Ancient Nord loot that a Bashed Patch removes, and keeps random ebony out.
 [*][color=#e6a84a][b]MorrowLoot Ultimate[/b][/color] — compatible. Its Ancient Nord Hero shield appears at level 21, random ebony stays out.
 [*][color=#e6a84a][b]Ancient Nord Armoury EXTREME[/b][/color] — recommended, tested. Its ancient pieces and enchanted pieces fill the tombs; its Nordic carved and iron entries are left out of the tombs.
+[*][color=#e6a84a][b]Ancient Nord Stalhrim[/b][/color] — supported. Its weapons and arrows appear in the chests of Solstheim's barrows from level 38, in place of Dragonborn's enchanted stalhrim weapons.
 [*][color=#e6a84a][b]Dragon Cult Weapons[/b][/color] — tested. Its draugr sub-lists are fixed, its cult weapons stay.
 [*][color=#e6a84a][b]DynamicContainerLoot[/b][/color] — tested. TombLoot runs after it.
 [*][color=#e6a84a][b]C.O.I.N.[/b][/color] — tested. Its ancient coins already replace tomb septims, so TombLoot leaves the gold to it and only changes the gear.
@@ -159,7 +160,7 @@ TombLoot is part of a small family of mods for a world that makes sense. Each on
 
 [size=4][color=#e6b65c][b]License and source[/b][/color][/size]
 
-TombLoot is free software under the GNU General Public License v3 or later. The source code is on [url=https://github.com/Narziel/TombLoot]GitHub[/url] (one tag per version, the latest is v1.4.4). It links CommonLibSSE-NG and several MIT/BSD libraries; their notices are in [font=Courier New]THIRD_PARTY_LICENSES.txt[/font].
+TombLoot is free software under the GNU General Public License v3 or later. The source code is on [url=https://github.com/Narziel/TombLoot]GitHub[/url] (one tag per version, the latest is v1.4.5). It links CommonLibSSE-NG and several MIT/BSD libraries; their notices are in [font=Courier New]THIRD_PARTY_LICENSES.txt[/font].
 
 [center][i][color=#9fb8bd]May the dead keep their own.[/color][/i][/center]
 
@@ -249,6 +250,7 @@ ONGLET « Logs » (changelog, une ligne par point)
 1.4.5
 - Barrow treasure: less silver ore, more jewelry. The small change of chests, urns and draugr is rarer, and most often a silver ring or necklace instead of ore.
 - Boss chests no longer give heaps of silver ingots: gold necklaces, gem-set rings, gems and gold of about the same value.
+- Ancient Nord Stalhrim support: its weapons and arrows appear in the chests of Solstheim's barrows from level 38. Thanks to Kulharin for the idea.
 
 1.4.4
 - Fix: gear, septims and coin purses placed in tombs by many mods (Dungeons Revisited and other plain .esp files) were never replaced. They now are, with the same rules as before.

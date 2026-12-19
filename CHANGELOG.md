@@ -5,6 +5,7 @@
 - Treasure of the Nordic and Solstheim barrows: less silver ore, more jewelry. All the small change of the tombs used to become silver ore: one ordinary chest in two held some. The 20 coins of an ordinary chest now give something in one chest in three (silver ring, silver necklace, gold ring, sometimes ore); ruin urns 1 in 10 instead of 1 in 5 (silver ring, necklace or ore); draugr, corpses and loose change half as often (silver ring or ore). The small change is worth a little less than the septims it replaces.
 - Boss chest treasure: no more heaps of 3 or 5 silver ingots from level 11 (one time in two from level 21). Gold necklaces, gold rings, silver rings set with garnet, amethyst or ruby, gems and gold of about the same value.
 - Septims placed by hand: silver ore for 1 to 9 septims, a silver ring for 10 to 29, ore, rings or necklaces from 30; no more silver ingots. Dwemer ruins are unchanged.
+- Ancient Nord Stalhrim: its weapons and arrows join the chests of Solstheim's barrows from level 38, one weapon in four, drawn from the draugr's ebony lists where the mod puts them. Dragonborn's enchanted stalhrim weapons stay out with it; stalhrim armor stays, since the mod has none. Without the mod, nothing changes.
 
 ## 1.4.4
 

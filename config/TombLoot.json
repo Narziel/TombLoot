@@ -74,6 +74,34 @@
 		"solstheim_shield": { "extends": "ancient_shield", "items": [
 			{ "form": "Dragonborn.esm|0x026237", "level": 38 }  // DLC2ArmorStalhrimShield
 		] },
+		// Solstheim's weapons with Ancient Nord Stalhrim: from the ebony tier, one in four comes from the
+		// draugr's ebony lists, where that mod puts its ancient stalhrim weapons and arrows. It has no
+		// enchanted ones: Dragonborn's, of another style, stay out with it (solstheim_ench_weapon).
+		// Without the mod, each list is empty: its fallback, Bethesda's Ancient Nord list, is used as is.
+		"solstheim_1h": { "fallback": "Skyrim.esm|0x0242FC", "items": [ // LItemDraugr02Weapon1H
+			{ "form": "Skyrim.esm|0x0242FC", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x0242FC", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x0242FC", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x02432D", "level": 38, "only_if": [ "Ancient Nord Stalhrim.esp" ] } // LItemDraugr05EWeapon1H
+		] },
+		"solstheim_2h": { "fallback": "Skyrim.esm|0x024300", "items": [ // LItemDraugr02Weapon2H
+			{ "form": "Skyrim.esm|0x024300", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024300", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024300", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024330", "level": 38, "only_if": [ "Ancient Nord Stalhrim.esp" ] } // LItemDraugr05EWeapon2H
+		] },
+		"solstheim_bow": { "fallback": "Skyrim.esm|0x024302", "items": [ // LItemDraugr02WeaponBow
+			{ "form": "Skyrim.esm|0x024302", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024302", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024302", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024332", "level": 38, "only_if": [ "Ancient Nord Stalhrim.esp" ] } // LItemDraugr05EWeaponBowSublist
+		] },
+		"solstheim_arrow": { "fallback": "Skyrim.esm|0x024304", "items": [ // LItemDraugr02WeaponArrowSublist
+			{ "form": "Skyrim.esm|0x024304", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024304", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024304", "only_if": [ "Ancient Nord Stalhrim.esp" ] },
+			{ "form": "Skyrim.esm|0x024334", "level": 38, "only_if": [ "Ancient Nord Stalhrim.esp" ] } // LItemDraugr05EWeaponArrowSublist
+		] },
 		// Enchanted items. Weapons: Bethesda's enchanted Ancient Nord weapons (draugr bosses).
 		"ancient_ench_weapon": { "items": [
 			"Skyrim.esm|0x0DDD62", // LItemDraugr02BossWeapon1HMagic
@@ -110,7 +138,7 @@
 		] },
 		// Solstheim: the same, plus Dragonborn's enchanted stalhrim at the ebony tier.
 		"solstheim_ench_weapon": { "extends": "ancient_ench_weapon", "items": [
-			{ "form": "Dragonborn.esm|0x037846", "level": 38 } // DLC2LItemEnchStalhrimWeaponAny75
+			{ "form": "Dragonborn.esm|0x037846", "level": 38, "unless": [ "Ancient Nord Stalhrim.esp" ] } // DLC2LItemEnchStalhrimWeaponAny75
 		] },
 		"solstheim_ench_armor": { "extends": "ancient_ench_armor", "items": [
 			{ "form": "Dragonborn.esm|0x037847", "level": 38 } // DLC2LItemEnchStalhrimArmorAny75
@@ -132,7 +160,7 @@
 			"fallback": "Skyrim.esm|0x0DDD70"
 		},
 		"solstheim_special": { "extends": "ancient_special", "items": [
-			{ "form": "Dragonborn.esm|0x037846", "level": 38 }, // DLC2LItemEnchStalhrimWeaponAny75
+			{ "form": "Dragonborn.esm|0x037846", "level": 38, "unless": [ "Ancient Nord Stalhrim.esp" ] }, // DLC2LItemEnchStalhrimWeaponAny75
 			{ "form": "Dragonborn.esm|0x037847", "level": 38 }  // DLC2LItemEnchStalhrimArmorAny75
 		] },
 		// Dwemer ruins. Enchanted weapons: Bethesda's enchanted Dwarven weapons.
@@ -568,7 +596,7 @@
 			},
 			// Weapons: generic and Nordic carved -> Ancient Nord; stalhrim stays.
 			{
-				"to": "Skyrim.esm|0x0242FC", // LItemDraugr02Weapon1H
+				"to": "@solstheim_1h", // Ancient Nord, and Ancient Nord Stalhrim if the mod is there
 				"from": [
 					"Skyrim.esm|0x016578", "Skyrim.esm|0x016579", "Skyrim.esm|0x016577", "Skyrim.esm|0x017178", "Skyrim.esm|0x0165BA",
 					"Dragonborn.esm|0x02BC12", "Dragonborn.esm|0x02BC13", "Dragonborn.esm|0x02BC11", "Dragonborn.esm|0x02BC0F",
@@ -576,7 +604,7 @@
 				]
 			},
 			{
-				"to": "Skyrim.esm|0x024300", // LItemDraugr02Weapon2H
+				"to": "@solstheim_2h", // Ancient Nord, and Ancient Nord Stalhrim if the mod is there
 				"from": [
 					"Skyrim.esm|0x01657C", "Skyrim.esm|0x01657A", "Skyrim.esm|0x0165B8", "Skyrim.esm|0x0165B9",
 					"Dragonborn.esm|0x02BC0D", "Dragonborn.esm|0x02BC10", "Dragonborn.esm|0x02BC14",
@@ -584,11 +612,11 @@
 				]
 			},
 			{
-				"to": "Skyrim.esm|0x024302", // LItemDraugr02WeaponBow
+				"to": "@solstheim_bow", // Ancient Nord, and Ancient Nord Stalhrim if the mod is there
 				"from": [ "Skyrim.esm|0x017024", "Dragonborn.esm|0x02BC0E", "Dragonborn.esm|0x026232" ]
 			},
 			{
-				"to": "Skyrim.esm|0x024304", // LItemDraugr02WeaponArrowSublist
+				"to": "@solstheim_arrow", // Ancient Nord, and Ancient Nord Stalhrim if the mod is there
 				"from": [ "Skyrim.esm|0x068839", "Dragonborn.esm|0x02BC16", "Dragonborn.esm|0x02BC15" ]
 			},
 			{
